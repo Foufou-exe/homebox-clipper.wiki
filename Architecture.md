@@ -23,7 +23,7 @@ Popup / Options (Vue)  ──messages typés──▶  Service worker  ──HTT
 | Dossier | Rôle |
 |---------|------|
 | `assets/` | Ressources statiques du code (logo SVG). Les icônes de l'extension sont dans `public/icon/`, régénérées par `bun run icons`. |
-| `background/` | Service worker : `config/` (stockage, chiffrement, règle d'URL, handlers), `homebox/` (client typé de l'API), `import/` (orchestration, doublons, imports en attente), `detect.ts` (injection et détection), `router.ts` (validation et routage des messages). |
+| `background/` | Service worker : `config/` (stockage, chiffrement, règle d'URL, handlers), `homebox/` (client typé de l'API), `import/` (orchestration, doublons, imports en attente), `location/` (liste des emplacements : `handlers.ts` ; mémoire du dernier emplacement par instance : `last-location.ts`), `detect.ts` (injection et détection), `router.ts` (validation et routage des messages). |
 | `content/` | Extracteurs par marchand (`content/merchants/<marchand>/`) : `selectors.ts`, `parse.ts`, `extractor.ts`, `download.ts`, plus le contrat `types.ts` et le registre `registry.ts`. Sans secret ni réseau hors téléchargement de la facture. |
 | `entrypoints/` | Points d'entrée WXT, volontairement fins : `background.ts`, `popup/`, `options/` et un script injectable par marchand (`amazon-fr.content.ts`). |
 | `locales/` | Catalogue des textes de l'interface (`fr.yml`), lu par `@wxt-dev/i18n`. Voir [Translations](Translations). |
@@ -34,7 +34,7 @@ Popup / Options (Vue)  ──messages typés──▶  Service worker  ──HTT
 Hors de `src/` : `tests/` (voir [Testing-and-fixtures](Testing-and-fixtures)), `public/`, `scripts/`,
 `wxt.config.ts` (manifeste et modules WXT).
 
-## Un import en trois appels
+## Un import en quatre étapes
 
 L'API HomeBox (v0.27) n'accepte pas le prix, la date ni le vendeur à la création ; d'où :
 
@@ -42,27 +42,65 @@ L'API HomeBox (v0.27) n'accepte pas le prix, la date ni le vendeur à la créati
 2. `PUT /api/v1/entities/{id}` : informations d'achat (prix, date, vendeur) et notes ; l'objet est relu
    avant la mise à jour pour ne pas écraser ses autres champs ;
 3. `POST /api/v1/entities/{id}/attachments` : une requête par document (`multipart/form-data`), de type
-   `receipt` pour une facture, `attachment` sinon.
+   `receipt` pour une facture, `attachment` sinon ;
+4. `POST /api/v1/entities/{id}/attachments` pour la photo (`type=photo`, `primary=true`), en dernier : son échec ne
+   retarde ni l'objet ni la facture.
 
 L'orchestrateur (`src/background/import/orchestrator.ts`) conserve l'état de chaque étape. **Une étape
 réussie n'est jamais rejouée et, une fois l'identifiant de l'objet connu, l'objet n'est jamais recréé** : une
 reprise ne fait que les étapes restantes. À la réussite, les données d'achat conservées sont purgées.
 
+### Étape photo (`photo-fetch.ts`)
+
+`src/background/import/photo-fetch.ts` récupère l'image par un `fetch` anonyme, dans un module **séparé du
+client HomeBox** (il n'a jamais accès à la clé). Il recontrôle l'URL avec `imageHosts` du marchand
+(`draft.photo.merchantId`), refuse les redirections, limite la taille (5 Mo) et décide du format par la
+signature. L'orchestrateur le reçoit comme dépendance (`fetchPhoto`) et garde l'état de l'étape
+(`not_requested`, `unavailable`, `pending`, `sending`, `done`, `failed`) dans `PendingImport`, avec
+`photoError` et `photoAttempted`. `sending` est écrit **avant** le POST : à la reprise, si un envoi a pu
+partir, l'objet est relu et la photo n'est pas renvoyée si une pièce jointe de type `photo` existe déjà.
+Les octets ne sont jamais persistés ; une même image n'est téléchargée qu'une fois par appel.
+
+### Imports orphelins
+
+Le service worker garde en mémoire l'ensemble des imports actifs (`activeImports`). À la lecture
+(`import/pending`), un import `running` absent de cet ensemble n'a plus de processus derrière lui : il passe à
+`failed` (objet non créé) ou `partial` (objet créé), marqué `orphaned`, et devient réessayable. Tous les
+imports d'un lot sont persistés avant le premier POST. Le POST de création est précédé de l'écriture de
+`createAttempted` ; un orphelin sans identifiant dont le POST a démarré est marqué `createUncertain`, comme un
+import dont la réponse du POST s'est perdue (`HOMEBOX_UNREACHABLE`). Une erreur HTTP explicite reste un échec
+certain. Pour une création incertaine, la reprise cherche d'abord le nom exact (`findDuplicatesByName`, sans
+numéro de commande, que l'objet n'a pas avant le PUT) : `DUPLICATE_SUSPECTED` s'il existe,
+`DUPLICATE_CHECK_FAILED` si la recherche échoue, dans les deux cas sans POST. Une reprise lancée alors que la
+même est déjà en cours (`activeImports`) renvoie l'état courant sans seconde exécution. Le mécanisme ne couvre
+que l'arrêt du service worker : `storage.session` est vidé à la fermeture du navigateur et à la mise à jour de
+l'extension.
+
 Avant l'import, `duplicate/check` interroge HomeBox (`GET /api/v1/entities?q=…`) pour repérer un doublon
 probable (même numéro de commande dans les notes, même nom).
+
+## Emplacement
+
+`location/list` lit l'arbre `GET /entities/tree` (sans les objets), `src/shared/locations.ts` l'aplatit en liste
+triée de chemins (seuls les nœuds de type lieu, profondeur bornée) et `lastLocation.resolve` joint
+l'identifiant mémorisé s'il existe encore. Le composant `LocationPicker.vue` (combobox ARIA, sans dépendance)
+ne fait que choisir parmi les emplacements existants. À la création, l'emplacement est envoyé en **`parentId`**
+et non en `locationId` (HomeBox refuse un `locationId` inconnu avec une erreur 422) ; le `PUT` de mise à jour
+renvoie toujours `parentId`, sinon l'emplacement serait perdu. Un emplacement disparu au moment de l'envoi
+donne `LOCATION_NOT_FOUND` : rien n'est créé pour ce produit.
 
 ## Messagerie interne
 
 Les échanges passent par des messages déclarés dans `src/shared/messages.ts` : chaque type a un validateur
 exécuté à la réception (`isMessage`). Le routeur (`src/background/router.ts`) :
 
-- rejette tout message invalide ou venant d'une autre extension (`BAD_MESSAGE`) ;
-- réserve les préfixes `config/`, `session/`, `detect/`, `duplicate/` et `import/` aux pages de
+- répond `BAD_MESSAGE` à tout message invalide ou venant d'une autre extension, sans exécuter de handler ;
+- réserve les préfixes `config/`, `session/`, `detect/`, `duplicate/`, `import/` et `location/` aux pages de
   l'extension (popup, options), jamais aux scripts injectés ;
 - convertit toute exception d'un handler en erreur visible, sans détail.
 
 Familles de messages : configuration (`config/get|save|test|delete`), session (`session/unlock|lock`),
-détection (`detect/run`), doublons (`duplicate/check`), import (`import/start|retry|abandon|pending`),
+détection (`detect/run`), emplacements (`location/list`), doublons (`duplicate/check`), import (`import/start|retry|abandon|pending`),
 extraction dans l'onglet (`amazon/extract`, `amazon/download`) et progression (`import/progress`).
 Les réponses sont des `Result` : soit une valeur, soit un code d'erreur du catalogue
 (`src/shared/errors.ts`).
@@ -71,7 +109,7 @@ Les réponses sont des `Result` : soit une valeur, soit un code d'erreur du cata
 
 | Où | Quoi |
 |----|------|
-| `storage.local` | Configuration (`homeboxConfig` : adresse, clé **chiffrée**, clé masquée, dernier test) et thème (`uiTheme`). |
+| `storage.local` | Configuration (`homeboxConfig` : adresse, clé **chiffrée**, clé masquée, dernier test), thème (`uiTheme`) et dernier emplacement par instance (`lastLocationByInstance` : identifiants seulement, effacé avec la configuration). |
 | `storage.session` | Clé déchiffrée (`homeboxUnlocked`) et imports en cours (`pendingImport:<onglet>:<id>`). Mémoire, effacée à la fermeture du navigateur. |
 
 Détails de sécurité : [Security-and-privacy](Security-and-privacy).
