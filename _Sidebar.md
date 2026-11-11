@@ -1,6 +1,6 @@
-**[Accueil](Home)**
+**[Home](Home)**
 
-**Utiliser**
+**Use**
 
 - [Installation](Installation)
 - [Configuration](Configuration)
@@ -9,7 +9,7 @@
 - [Security-and-privacy](Security-and-privacy)
 - [Troubleshooting-and-FAQ](Troubleshooting-and-FAQ)
 
-**Contribuer**
+**Contribute**
 
 - [Architecture](Architecture)
 - [Adding-a-merchant](Adding-a-merchant)
@@ -17,7 +17,7 @@
 - [Local-HomeBox-instance](Local-HomeBox-instance)
 - [Translations](Translations)
 
-**Maintenir**
+**Maintain**
 
 - [Releasing](Releasing)
 - [Maintaining-the-dev-environment](Maintaining-the-dev-environment)

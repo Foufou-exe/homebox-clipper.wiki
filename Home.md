@@ -1,39 +1,41 @@
-# HomeBox Clipper : le wiki
+# HomeBox Clipper: the wiki
 
-**HomeBox Clipper** est une extension Chrome (Manifest V3) qui transforme un achat en ligne en objet
-d'inventaire [HomeBox](https://github.com/sysadminsmedia/homebox), facture PDF comprise, après votre
-confirmation. Elle fonctionne aujourd'hui avec **Amazon.fr** (page « Détails de la commande ») et
-parle uniquement à **votre** instance HomeBox auto-hébergée (API testée avec la v0.27).
+**HomeBox Clipper** is a Chrome extension (Manifest V3) that turns an online purchase into an
+[HomeBox](https://github.com/sysadminsmedia/homebox) inventory item, PDF invoice included, after your
+confirmation. It currently works with **Amazon** (the "Order Details" page): Amazon.fr, plus Amazon.de,
+.es, .it, .com.be, .nl, .co.uk and .com in testing (see [Supported-merchants](Supported-merchants)), and
+talks only to
+**your** self-hosted HomeBox instance (API tested with v0.27).
 
 > [!NOTE]
-> Le projet est un MVP. Il est indépendant : aucun lien avec Amazon ni avec l'équipe HomeBox.
+> The project is an MVP. It is independent: it has no affiliation with Amazon or the HomeBox team.
 
-## Par où commencer ?
+## Where to start
 
-| Vous voulez… | Page |
-|--------------|------|
-| Installer l'extension | [Installation](Installation) |
-| La relier à votre instance HomeBox | [Configuration](Configuration) |
-| Importer un achat | [Usage](Usage) |
-| Savoir quels sites sont pris en charge | [Supported-merchants](Supported-merchants) |
-| Comprendre ce qui est stocké et envoyé | [Security-and-privacy](Security-and-privacy) |
-| Résoudre un message d'erreur | [Troubleshooting-and-FAQ](Troubleshooting-and-FAQ) |
-| Comprendre le code | [Architecture](Architecture) |
-| Ajouter un marchand | [Adding-a-merchant](Adding-a-merchant) |
-| Lancer ou écrire des tests | [Testing-and-fixtures](Testing-and-fixtures) |
-| Monter une instance HomeBox de test | [Local-HomeBox-instance](Local-HomeBox-instance) |
-| Publier une version | [Releasing](Releasing) |
-| Modifier ou ajouter un texte de l'interface | [Translations](Translations) |
-| Maintenir l'environnement de développement | [Maintaining-the-dev-environment](Maintaining-the-dev-environment) |
+| You want to... | Page |
+|----------------|------|
+| Install the extension | [Installation](Installation) |
+| Connect it to your HomeBox instance | [Configuration](Configuration) |
+| Import a purchase | [Usage](Usage) |
+| See which sites are supported | [Supported-merchants](Supported-merchants) |
+| Understand what is stored and sent | [Security-and-privacy](Security-and-privacy) |
+| Fix an error message | [Troubleshooting-and-FAQ](Troubleshooting-and-FAQ) |
+| Understand the code | [Architecture](Architecture) |
+| Add a merchant | [Adding-a-merchant](Adding-a-merchant) |
+| Run or write tests | [Testing-and-fixtures](Testing-and-fixtures) |
+| Set up a test HomeBox instance | [Local-HomeBox-instance](Local-HomeBox-instance) |
+| Publish a release | [Releasing](Releasing) |
+| Change or add an interface text | [Translations](Translations) |
+| Maintain the development environment | [Maintaining-the-dev-environment](Maintaining-the-dev-environment) |
 
-## Liens utiles
+## Useful links
 
-- [README du dépôt](https://github.com/Foufou-exe/homebox-clipper/blob/main/README.md)
-- [Guide de contribution](https://github.com/Foufou-exe/homebox-clipper/blob/main/CONTRIBUTING.md)
-- [Journal des modifications](https://github.com/Foufou-exe/homebox-clipper/blob/main/CHANGELOG.md)
-- [Marchands pris en charge](https://github.com/Foufou-exe/homebox-clipper/blob/main/MERCHANTS.md)
-- [Politique de sécurité](https://github.com/Foufou-exe/homebox-clipper/blob/main/SECURITY.md)
+- [Repository README](https://github.com/Foufou-exe/homebox-clipper/blob/main/README.md)
+- [Contributing guide](https://github.com/Foufou-exe/homebox-clipper/blob/main/CONTRIBUTING.md)
+- [Changelog](https://github.com/Foufou-exe/homebox-clipper/blob/main/CHANGELOG.md)
+- [Supported merchants](https://github.com/Foufou-exe/homebox-clipper/blob/main/MERCHANTS.md)
+- [Security policy](https://github.com/Foufou-exe/homebox-clipper/blob/main/SECURITY.md)
 
-La navigation complète est dans la barre latérale. Le contenu de ce wiki est versionné dans le
-dépôt, dans `docs/wiki/` : pour le corriger, ouvrez une pull request plutôt que de modifier la page
-sur GitHub (une publication ultérieure écraserait la modification).
+The full navigation is in the sidebar. The content of this wiki is versioned in the repository, in
+`docs/wiki/`: to fix it, open a pull request rather than editing the page on GitHub (a later
+publication would overwrite the edit).

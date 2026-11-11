@@ -1,33 +1,49 @@
-# Marchands pris en charge
+# Supported merchants
 
-HomeBox Clipper vise à terme les boutiques en ligne en général. Cette page résume l'état actuel ; la
-liste complète, tenue à jour à chaque ajout de marchand, est dans
+HomeBox Clipper aims at online shops in general. This page summarizes the current state; the full list,
+kept up to date with every merchant addition, is in
 [MERCHANTS.md](https://github.com/Foufou-exe/homebox-clipper/blob/main/MERCHANTS.md).
 
-## En bref
+## At a glance
 
-| Marchand | Domaine | Pays | Ce qui est détecté | Limites |
-|----------|---------|------|--------------------|---------|
-| Amazon France | `www.amazon.fr` | FR | nom, prix, devise, date, numéro de commande, vendeur, quantité, image, facture(s) PDF | Page « Détails de la commande » uniquement |
+Every Amazon store detects the same fields: name, price, currency, date, order number, seller, quantity,
+image and PDF invoice(s), on the "Order Details" page only.
 
-D'autres marchands (Amazon Allemagne, Espagne, Italie, États-Unis, eBay, Fnac, Darty, Boulanger,
-Leroy Merlin…) figurent sur la feuille de route, sans date. Le statut de chacun est dans
+| Merchant | Domain | Country | Currency | Page languages | Status |
+|----------|--------|---------|----------|----------------|--------|
+| Amazon France | `www.amazon.fr` | FR | EUR | French | ✅ supported |
+| Amazon Germany | `www.amazon.de` | DE | EUR | German, English | 🟡 testing |
+| Amazon Spain | `www.amazon.es` | ES | EUR | Spanish, English | 🟡 testing |
+| Amazon Italy | `www.amazon.it` | IT | EUR | Italian, English | 🟡 testing |
+| Amazon Belgium | `www.amazon.com.be` | BE | EUR | French, Dutch, English | 🟡 testing |
+| Amazon Netherlands | `www.amazon.nl` | NL | EUR | Dutch, English | 🟡 testing |
+| Amazon United Kingdom | `www.amazon.co.uk` | GB | GBP | English | 🟡 testing |
+| Amazon United States | `www.amazon.com` | US | USD | English | 🟡 testing |
+
+**Testing** means the store works but has only been checked on test pages reconstructed from the
+Amazon.fr pages, not yet on a real anonymized order page: please report any wrong detection. A page in
+another language (Turkish on Amazon.de, for example) is read without guessing: the date and the seller are
+left for manual entry. Prices in pounds or dollars are kept as is, with a warning before confirmation:
+HomeBox stores the amount without conversion. On Amazon.com the invoice is often a printable HTML summary
+only: the import then goes on without an attachment.
+
+Other merchants (Amazon Canada, eBay, Fnac, Darty, Boulanger, Leroy Merlin...) are on the roadmap, with
+no date. The status of each is in
 [MERCHANTS.md](https://github.com/Foufou-exe/homebox-clipper/blob/main/MERCHANTS.md).
 
-## Comment l'extension choisit un marchand
+## How the extension picks a merchant
 
-Chaque marchand est un module d'extraction indépendant qui déclare ses domaines. Au clic sur l'icône, le
-service worker cherche, dans le registre des marchands (`src/content/merchants/registry.ts`, qui exporte
-`MERCHANTS`), le premier extracteur dont `matchesUrl` est vrai pour l'onglet actif, puis n'injecte que
-son script. Si aucun marchand ne correspond, l'extension propose la saisie manuelle
-(voir [Usage](Usage)).
+Each merchant is an independent extraction module that declares its domains. When you click the icon, the
+service worker looks, in the merchant registry (`src/content/merchants/registry.ts`, which exports
+`MERCHANTS`), for the first extractor whose `matchesUrl` is true for the active tab, then injects only
+its script. If no merchant matches, the extension offers manual entry (see [Usage](Usage)).
 
-## Votre boutique manque ?
+## Your shop is missing?
 
-- **La demander** : ouvrez une issue avec le modèle « marchand » du dépôt
+- **Request it**: open an issue with the repository's "merchant" template
   ([issues](https://github.com/Foufou-exe/homebox-clipper/issues)).
-- **L'ajouter vous-même** : voir [Adding-a-merchant](Adding-a-merchant). Ni le client HomeBox, ni
-  l'orchestrateur d'import, ni l'interface n'ont à changer.
-- **Une page Amazon mal détectée ?** Signalez-la sans joindre la page brute (elle contient vos données
-  personnelles) : indiquez le type de commande (vendeur Amazon ou tiers, plusieurs articles…) et le champ
-  concerné.
+- **Add it yourself**: see [Adding-a-merchant](Adding-a-merchant). Neither the HomeBox client, nor the
+  import orchestrator, nor the interface has to change.
+- **A badly detected Amazon page?** Report it with the Support link of the extension, without attaching
+  the raw page (it contains your personal data): state the store, the language of the page, the order type
+  (Amazon or third-party seller, several items...) and the field concerned.
