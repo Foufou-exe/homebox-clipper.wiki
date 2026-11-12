@@ -25,6 +25,7 @@ talks only to
 | Run or write tests | [Testing-and-fixtures](Testing-and-fixtures) |
 | Set up a test HomeBox instance | [Local-HomeBox-instance](Local-HomeBox-instance) |
 | Publish a release | [Releasing](Releasing) |
+| Moderate the Discussions | [Moderating-Discussions](Moderating-Discussions) |
 | Change or add an interface text | [Translations](Translations) |
 | Maintain the development environment | [Maintaining-the-dev-environment](Maintaining-the-dev-environment) |
 
