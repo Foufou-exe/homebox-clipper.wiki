@@ -1,24 +1,6 @@
-**[Home](Home)**
+**[Documentation site](https://foufou-exe.github.io/homebox-clipper/)**
 
-**Use**
+- [English](https://foufou-exe.github.io/homebox-clipper/)
+- [Français](https://foufou-exe.github.io/homebox-clipper/fr/)
 
-- [Installation](Installation)
-- [Configuration](Configuration)
-- [Usage](Usage)
-- [Supported-merchants](Supported-merchants)
-- [Security-and-privacy](Security-and-privacy)
-- [Troubleshooting-and-FAQ](Troubleshooting-and-FAQ)
-
-**Contribute**
-
-- [Architecture](Architecture)
-- [Adding-a-merchant](Adding-a-merchant)
-- [Testing-and-fixtures](Testing-and-fixtures)
-- [Local-HomeBox-instance](Local-HomeBox-instance)
-- [Translations](Translations)
-
-**Maintain**
-
-- [Releasing](Releasing)
-- [Maintaining-the-dev-environment](Maintaining-the-dev-environment)
-- [Moderating-Discussions](Moderating-Discussions)
+The wiki pages only point to the site.
